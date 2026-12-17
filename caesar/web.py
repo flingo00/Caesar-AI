@@ -61,7 +61,7 @@ function markdown(s){let safe=escapeHTML(String(s));safe=safe.replace(/```([\s\S
 function add(text,role){document.getElementById('welcome')?.remove();const el=document.createElement('div');el.className='msg '+role;if(role==='assistant')el.innerHTML=markdown(text);else el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el}
 function resetChat(){chat.innerHTML='<div class="welcome" id="welcome"><strong>How can I help?</strong>Your local and cloud AI assistant.</div>'}
 async function api(url,options={}){const r=await fetch(url,options);const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');return d}
-async function loadSessions(){const d=await api('/api/sessions');sessionsEl.innerHTML='';d.sessions.forEach(s=>{const b=document.createElement('button');b.className='session'+(s.id===sessionId?' active':'');b.textContent=s.title||'New chat';b.title=s.title||'New chat';b.onclick=()=>selectSession(s.id);sessionsEl.appendChild(b)})}
+async function loadSessions(){const d=await api('/api/sessions');sessionsEl.innerHTML='';d.sessions.forEach(s=>{const b=document.createElement('button');b.className='session'+(s.id===sessionId?' active':'');b.dataset.sessionId=s.id;b.textContent=s.title||'New chat';b.title=s.title||'New chat';b.onclick=()=>selectSession(s.id);sessionsEl.appendChild(b)})}
 async function selectSession(id){sessionId=id;resetChat();const d=await api('/api/sessions/'+encodeURIComponent(id));d.messages.forEach(m=>add(m.content,m.role==='user'?'user':'assistant'));await loadSessions();sessionsEl.classList.remove('mobile-open')}
 async function newChat(){const d=await api('/api/sessions',{method:'POST'});await selectSession(d.id)}
 async function check(){try{const d=await api('/api/health');statusEl.textContent='Online · '+d.mode+' mode';mode.value=d.mode}catch{statusEl.textContent='Server unavailable'}}
@@ -72,7 +72,7 @@ mode.addEventListener('change',async()=>{mode.disabled=true;try{const d=await ap
 document.getElementById('newDesk').addEventListener('click',()=>newChat().catch(e=>alert(e.message)));
 document.getElementById('menu').addEventListener('click',()=>sessionsEl.classList.toggle('mobile-open'));
 document.getElementById('clear').addEventListener('click',async()=>{if(!confirm('Clear messages in this chat?'))return;try{await api('/api/sessions/'+encodeURIComponent(sessionId),{method:'DELETE'});await selectSession(sessionId)}catch(e){alert(e.message)}});
-Promise.all([check(),loadSessions()]).then(()=>{if(!sessionsEl.children.length)newChat();else selectSession('default').catch(()=>newChat())}).catch(e=>{statusEl.textContent=e.message});
+Promise.all([check(),loadSessions()]).then(()=>{if(!sessionsEl.children.length)newChat();else selectSession('default').catch(()=>selectSession(sessionsEl.querySelector('.session')?.dataset?.sessionId || 'default').catch(()=>newChat()))}).catch(e=>{statusEl.textContent=e.message});
 </script></body></html>"""
 
 
@@ -164,8 +164,9 @@ def create_handler(config, router, memory):
                     return
                 try:
                     with lock:
-                        config = replace(config, mode=requested)
-                        config.validate()
+                        candidate = replace(config, mode=requested)
+                        candidate.validate()
+                        config = candidate
                         router = Router(config)
                 except ValueError as exc:
                     self._json(400, {"error": str(exc)})
