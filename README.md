@@ -8,8 +8,10 @@ Hybrid local/cloud AI assistant for Android + Termux, designed around OpenAI-com
 - Local llama.cpp server support (default: `http://127.0.0.1:8080/v1`).
 - Cloud OpenAI-compatible chat-completions provider.
 - `auto`, `local`, and `cloud` routing modes.
-- JSON-backed conversation history.
+- JSON-backed conversation history with separate chat sessions.
 - CLI interface for Termux.
+- Mobile-friendly local web UI with Markdown-style message rendering.
+- Runtime Auto / Local / Cloud mode selector in the web UI.
 
 ## Install
 ```bash
@@ -42,10 +44,12 @@ Optional settings:
 - `CAESAR_WEB_HOST` (default: `127.0.0.1`)
 - `CAESAR_WEB_PORT` (default: `7860`)
 
+The interface supports multiple chat sessions, clearing the current session, and switching Auto / Local / Cloud at runtime. Cloud mode requires a configured `CAESAR_CLOUD_API_KEY`. Changes to the selected mode apply until the server restarts.
+
 For safety, do not expose the web server to a public network without adding authentication and transport security.
 
 ## Roadmap
-Mobile UI, SQLite memory, streaming, model health checks, permission-gated tools, file/project analysis, and GitHub workflows.
+SQLite memory, streaming responses, model health checks, permission-gated tools, file/project analysis, and GitHub workflows. The current web UI is a local browser interface, not a native Android APK.
 
 ## Security
 Never commit API keys, tokens, personal data, or model weights. Keep secrets in `.env` (ignored by Git). This baseline never executes model-generated shell commands.
