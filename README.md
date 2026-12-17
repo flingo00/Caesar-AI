@@ -29,6 +29,21 @@ Run llama.cpp separately, for example:
 
 See [Termux setup](docs/TERMUX.md), [configuration](docs/CONFIGURATION.md), and [architecture](docs/ARCHITECTURE.md).
 
+## Mobile web UI
+
+Start the local mobile interface from Termux:
+```bash
+python -m caesar --web
+```
+
+Then open `http://127.0.0.1:7860` in the Android browser. Keep the Termux process running while using the interface. The server binds to localhost by default, so it is intended for use on the same device.
+
+Optional settings:
+- `CAESAR_WEB_HOST` (default: `127.0.0.1`)
+- `CAESAR_WEB_PORT` (default: `7860`)
+
+For safety, do not expose the web server to a public network without adding authentication and transport security.
+
 ## Roadmap
 Mobile UI, SQLite memory, streaming, model health checks, permission-gated tools, file/project analysis, and GitHub workflows.
 
